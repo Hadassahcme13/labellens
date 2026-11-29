@@ -1,0 +1,13 @@
+services:
+  annotator:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - labellens-data:/app/data       # images + annotations.db (Docker-managed storage, survives restarts)
+      - labellens-models:/app/models   # project-specific models uploaded in the app
+    restart: unless-stopped
+
+volumes:
+  labellens-data:
+  labellens-models:

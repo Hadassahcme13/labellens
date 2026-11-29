@@ -1,0 +1,10 @@
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+ultralytics>=8.4,<8.5
+opencv-python-headless>=4.9
+clip @ git+https://github.com/ultralytics/CLIP.git
+pydicom>=3.0
+pylibjpeg>=2.0
+pylibjpeg-libjpeg>=2.1
+pylibjpeg-openjpeg>=2.3
