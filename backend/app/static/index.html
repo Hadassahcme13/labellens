@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabelLens · AI-assisted annotation</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a href="#/" class="brand"><span class="logo"></span>LabelLens</a>
+  <nav id="crumbs" class="crumbs"></nav>
+</header>
+
+<!-- ============ PROJECTS VIEW ============ -->
+<main id="projects" class="view page">
+  <section class="toolbar-card">
+    <div>
+      <h1>Projects</h1>
+      <p class="muted">A project is one annotation job: its own images and its own labels. The AI works with whatever labels you define.</p>
+    </div>
+    <button class="btn primary" id="new-project-btn">+ New project</button>
+  </section>
+  <section id="new-project" class="card form" hidden>
+    <h2>New project</h2>
+    <label>Name <input id="np-name" placeholder="e.g. Street scenes, Retail shelf, Chest X-rays"></label>
+    <label>Description <input id="np-desc" placeholder="optional"></label>
+    <div class="label-editor-head"><b>Labels</b><span class="muted small">Name = what is exported · AI prompt = what the AI searches for (optional, defaults to the name). No idea yet? Leave them empty: the AI will find all objects and you create labels from its suggestions.</span></div>
+    <div id="np-labels"></div>
+    <button class="btn small" id="np-add-label">+ Add label</button>
+    <label class="check"><input type="checkbox" id="np-tiled"> Small objects in very large images (use tiled detection)</label>
+    <div class="row end">
+      <button class="btn" id="np-cancel">Cancel</button>
+      <button class="btn primary" id="np-create">Create project</button>
+    </div>
+  </section>
+  <section id="project-grid" class="grid"></section>
+  <p id="no-projects" class="muted center" hidden>No projects yet — click <b>+ New project</b>.</p>
+</main>
+
+<!-- ============ PROJECT VIEW (gallery + settings) ============ -->
+<main id="project" class="view page" hidden>
+  <section class="toolbar-card">
+    <div>
+      <h1 id="p-title"></h1>
+      <div id="p-labels" class="label-chips"></div>
+    </div>
+    <div class="actions">
+      <label class="mode-pick" title="Manual = AI switched off; used as the baseline when measuring effort saved">
+        Mode
+        <select id="upload-mode">
+          <option value="assisted">AI-assisted</option>
+          <option value="manual">Manual (baseline)</option>
+        </select>
+      </label>
+      <label class="btn primary">Upload images<input id="file-input" type="file" accept="image/*,.dcm,.dicom,.tif,.tiff" multiple hidden></label>
+      <div class="export">
+        <select id="export-format">
+          <option value="coco">COCO JSON</option>
+          <option value="yolo">YOLO txt</option>
+          <option value="voc">Pascal VOC XML</option>
+        </select>
+        <button class="btn" id="export-btn">Export finished</button>
+      </div>
+      <button class="btn" id="settings-btn">⚙ Settings</button>
+    </div>
+  </section>
+
+  <section id="settings" class="card form" hidden>
+    <h2>Project settings</h2>
+    <div class="settings-grid">
+      <div>
+        <h3>Labels</h3>
+        <div id="label-list"></div>
+        <button class="btn small" id="add-label">+ Add label</button>
+      </div>
+      <div>
+        <h3>AI pre-labelling model</h3>
+        <label class="radio"><input type="radio" name="model" value="open_vocab"> <span><b>Zero-shot (YOLOE)</b><br><span class="muted small">Finds objects from your label names / prompts. No training needed — works for new image types and new classes.</span></span></label>
+        <label class="radio"><input type="radio" name="model" value="custom"> <span><b>Project-specific model</b><br><span class="muted small">A YOLO model trained on this project's exported labels (e.g. in Colab). Most accurate for niche domains.</span></span></label>
+        <div id="custom-model-box" class="sub">
+          <div id="model-status" class="small"></div>
+          <label class="btn small">Upload .pt model<input id="model-file" type="file" accept=".pt" hidden></label>
+        </div>
+        <h3>Detection</h3>
+        <label class="check"><input type="checkbox" id="s-tiled"> Tiled detection (small objects in very large images)</label>
+        <label class="inline">Default confidence threshold <input type="number" id="s-conf" min="0.05" max="0.95" step="0.05"></label>
+        <label class="inline">AI-click box scale <input type="number" id="s-scale" min="0.5" max="3" step="0.05"> <span class="muted small">1.0 = tight box</span></label>
+        <div class="row">
+          <button class="btn primary small" id="save-settings">Save settings</button>
+          <button class="btn small" id="rerun-ai" title="Re-run the AI on all unfinished AI-assisted images">↻ Re-run AI on unfinished images</button>
+        </div>
+      </div>
+    </div>
+    <div class="row end"><button class="btn small danger" id="delete-project">Delete project</button></div>
+  </section>
+
+  <section id="summary" class="summary"></section>
+  <section id="grid" class="grid"></section>
+  <p id="empty" class="muted center" hidden>No images yet — click <b>Upload images</b>.</p>
+</main>
+
+<!-- ============ ANNOTATION VIEW ============ -->
+<main id="annotate" class="view" hidden>
+  <div class="ann-layout">
+    <div class="canvas-wrap" id="canvas-wrap">
+      <canvas id="canvas"></canvas>
+      <div id="status-banner" class="banner" hidden></div>
+      <div class="zoom-hint">scroll = zoom · drag empty space = pan · F = fit</div>
+    </div>
+    <aside class="panel">
+      <div class="panel-head">
+        <button class="btn small" id="prev-btn" title="Previous image">◀</button>
+        <div class="title-block"><div id="img-title" class="img-title"></div><div id="img-mode" class="pill"></div></div>
+        <button class="btn small" id="next-btn" title="Next image">▶</button>
+      </div>
+
+      <h3>Tools</h3>
+      <div class="tools">
+        <button data-tool="select" class="tool active">⬚ Select <kbd>V</kbd></button>
+        <button data-tool="draw" class="tool">▭ Draw box <kbd>B</kbd></button>
+        <button data-tool="sam" class="tool" id="sam-tool" title="Click an object — the AI draws the box">✦ AI click <kbd>S</kbd></button>
+      </div>
+
+      <h3>Label <span class="muted small">(new boxes / selected box)</span></h3>
+      <div id="classes" class="classes"></div>
+
+      <div id="review-block">
+        <h3>AI suggestions</h3>
+        <div class="slider-row">
+          <label for="conf">Show suggestions with confidence ≥ <b id="conf-val"></b></label>
+          <input type="range" id="conf" min="0.05" max="0.95" step="0.05">
+        </div>
+        <div class="progress"><div id="review-bar"></div></div>
+        <p class="small muted" id="review-text"></p>
+        <div class="row">
+          <button class="btn small" id="next-review">Next uncertain <kbd>Tab</kbd></button>
+          <button class="btn small" id="accept-all">Accept all visible</button>
+        </div>
+        <button class="btn small discover" id="discover-btn" title="Let the AI box every object it recognises (about 4,600 object types), even without labels">✦ Find all objects</button>
+      </div>
+
+      <h3>Counts</h3>
+      <div id="counts" class="counts"></div>
+      <div class="selected-info" id="selected-info"></div>
+      <button class="btn small" id="hint-label-btn" hidden></button>
+
+      <div class="row bottom">
+        <button class="btn" id="undo-btn">Undo <kbd>Ctrl+Z</kbd></button>
+        <button class="btn primary" id="done-btn">Mark done <kbd>Enter</kbd></button>
+      </div>
+      <details class="help">
+        <summary>Keyboard shortcuts</summary>
+        <ul>
+          <li><kbd>1</kbd>…<kbd>9</kbd> choose label</li>
+          <li><kbd>A</kbd> accept selected suggestion · double-click also accepts</li>
+          <li>Grey boxes = objects found by <b>Find all objects</b>: give them a label with <kbd>1</kbd>…<kbd>9</kbd>, or add the AI's name as a new label</li>
+          <li><kbd>Del</kbd> delete selected box</li>
+          <li><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> next / previous unreviewed suggestion (least confident first)</li>
+          <li><kbd>V</kbd> select · <kbd>B</kbd> draw · <kbd>S</kbd> AI click</li>
+          <li><kbd>F</kbd> fit image · <kbd>H</kbd> hide/show boxes · <kbd>Esc</kbd> deselect</li>
+          <li>Right-drag pans in every tool</li>
+          <li><kbd>Enter</kbd> mark done &amp; open next image</li>
+        </ul>
+      </details>
+      <p class="small muted" id="timer"></p>
+    </aside>
+  </div>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
