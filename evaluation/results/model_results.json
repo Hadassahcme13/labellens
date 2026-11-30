@@ -1,0 +1,124 @@
+{
+ "fine_tuned": {
+  "mAP50": 0.843714111766479,
+  "mAP50_95": 0.35969398666450214,
+  "AP50_whitefly": 0.7370275435112184,
+  "AP50_macrolophus": 0.8678564903081785,
+  "AP50_nesidiocoris": 0.9262583014800401,
+  "agnostic_AP50": 0.771638881551597
+ },
+ "zero_shot_label names": {
+  "mAP50": 0.02959687253832778,
+  "mAP50_95": 0.008789413416407493,
+  "AP50_whitefly": 0.005243600204395496,
+  "AP50_macrolophus": 0.0024767422394413358,
+  "AP50_nesidiocoris": 0.08107027517114651,
+  "agnostic_AP50": 0.02904351113865161
+ },
+ "zero_shot_descriptions": {
+  "mAP50": 0.04702254350275368,
+  "mAP50_95": 0.013821244024988952,
+  "AP50_whitefly": 0.005921251545280626,
+  "AP50_macrolophus": 0.00651420749554191,
+  "AP50_nesidiocoris": 0.1286321714674385,
+  "agnostic_AP50": 0.061583389227065154
+ },
+ "prompt_wording": [
+  {
+   "prompt": "whitefly",
+   "AP50 (any insect)": 0.004429877228164489,
+   "insects found at conf 0.25": 0,
+   "of": 1138
+  },
+  {
+   "prompt": "small white insect",
+   "AP50 (any insect)": 0.019262628859967764,
+   "insects found at conf 0.25": 0,
+   "of": 1138
+  },
+  {
+   "prompt": "insect",
+   "AP50 (any insect)": 0.09367872916587558,
+   "insects found at conf 0.25": 134,
+   "of": 1138
+  },
+  {
+   "prompt": "bug",
+   "AP50 (any insect)": 0.09975278795245442,
+   "insects found at conf 0.25": 52,
+   "of": 1138
+  }
+ ],
+ "prompt_free": {
+  "agnostic_AP50": 0.09250854493218827
+ },
+ "threshold_study": {
+  "all test traps": {
+   "best_threshold": 0.35,
+   "time_saved": 0.5876812390158173
+  },
+  "traps with < 30 insects": {
+   "best_threshold": 0.35,
+   "time_saved": 0.5929574275362319
+  },
+  "traps with >= 30 insects": {
+   "best_threshold": 0.35,
+   "time_saved": 0.5853857976040353
+  }
+ },
+ "counts": {
+  "whitefly": {
+   "true_total": 800,
+   "ai_total": 816,
+   "mean_abs_error_per_trap": 2.8372093023255816
+  },
+  "macrolophus": {
+   "true_total": 200,
+   "ai_total": 247,
+   "mean_abs_error_per_trap": 1.1395348837209303
+  },
+  "nesidiocoris": {
+   "true_total": 138,
+   "ai_total": 185,
+   "mean_abs_error_per_trap": 1.0930232558139534
+  }
+ },
+ "sam_calibration": {
+  "scale_train": {
+   "whitefly": 1.9505291005291006,
+   "predators": 2.0401345965862094
+  },
+  "test_mean_iou": {
+   "raw": {
+    "predators": 0.305,
+    "whitefly": 0.312
+   },
+   "scaled": {
+    "predators": 0.439,
+    "whitefly": 0.67
+   }
+  }
+ },
+ "click_to_box": {
+  "summary": {
+   "mean_iou": {
+    "with project model": 0.733,
+    "zero-shot project": 0.543
+   },
+   "iou_ge_05": {
+    "with project model": 0.938,
+    "zero-shot project": 0.6
+   },
+   "species_ok": {
+    "with project model": 1.0,
+    "zero-shot project": 0.588
+   }
+  },
+  "methods": {
+   "('with project model', 'detector')": 80,
+   "('zero-shot project', 'default')": 2,
+   "('zero-shot project', 'detector')": 45,
+   "('zero-shot project', 'sam')": 33
+  }
+ }
+}
