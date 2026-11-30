@@ -18,7 +18,8 @@ For niche domains, upload your own fine-tuned model and the suggestions become p
 ![Colab](https://img.shields.io/badge/Colab-notebooks-F9AB00?logo=googlecolab&logoColor=white)
 
 [![Datasets](https://img.shields.io/badge/📦%20Datasets-v1.0%20release-2f6f4f)](https://github.com/Hadassahcme13/labellens/releases/tag/v1.0)
-
+[![Dataset](https://img.shields.io/badge/🤗%20Dataset-labellens--annotated--datasets-FFD21E)](https://huggingface.co/datasets/Hadassah13/labellens-annotated-datasets)
+[![Model](https://img.shields.io/badge/🤗%20Model-sticky--trap--detector-FFD21E)](https://huggingface.co/Hadassah13/labellens-sticky-trap-detector)
 <img src="docs/screenshot_annotate.png" width="90%" alt="LabelLens annotation view with AI suggestions on a sticky trap">
 
 </div>
